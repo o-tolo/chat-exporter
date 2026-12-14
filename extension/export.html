@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat Parcel</title>
+  <link rel="icon" href="icons/32.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div><img src="icons/48.png" width="31" height="31" alt="">Chat Parcel</div>
+    <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2 3.5 5v6q0 7 8.5 11 8.5-4 8.5-11V5Z"/><path d="m8 11 3 3 5-5"/></svg>Local ZIP</span>
+  </header>
+  <main>
+    <section class="panel">
+      <div class="intro">
+        <div>
+          <div class="eyebrow" id="provider">Single conversation</div>
+          <h1 id="heading">Export this chat</h1>
+          <p id="title"></p>
+        </div>
+        <img src="icons/folder.svg" alt="" width="148" height="128">
+      </div>
+      <div id="unsupported" hidden>
+        <p>Open a conversation on ChatGPT, Claude or Gemini. Click the Chat Parcel icon in that tab.</p>
+      </div>
+      <div id="setup" hidden>
+        <fieldset>
+          <legend>What to include</legend>
+          <label><input type="radio" name="scope" value="history" checked>
+            <span><strong>Conversation and files</strong>Markdown, JSON, available uploads, images and generated files.</span>
+          </label>
+          <label><input type="radio" name="scope" value="visible">
+            <span><strong>Visible text only</strong>Only messages loaded on the page. No network requests.</span>
+          </label>
+        </fieldset>
+        <p class="hint" id="privacy"></p>
+        <p id="error" role="alert" hidden></p>
+        <button id="prepare" class="primary">Prepare export <span aria-hidden="true">›</span></button>
+      </div>
+      <div id="busy" hidden role="status">
+        <progress></progress>
+        <p id="progress"></p>
+        <p class="hint">Keep both tabs open and leave the chat unchanged.</p>
+      </div>
+      <div id="report" hidden>
+        <div id="stats"></div>
+        <div id="notice" hidden><strong>Check before transferring</strong><ul id="issues"></ul></div>
+        <details id="inventory">
+          <summary>File list</summary>
+          <ul id="files"></ul>
+        </details>
+        <div class="row"><button id="supplement">Add local files</button><span>Include originals or extra context</span></div>
+        <input hidden type="file" id="local" multiple>
+        <button id="save" class="primary">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-5-5 5 5 5-5M4 15v6h16v-6"/></svg>
+          <span id="save-label">Download ZIP</span>
+        </button>
+        <p class="hint" role="status" id="saved">Review sensitive content before uploading files to another service.</p>
+      </div>
+    </section>
+    <section class="transfer" id="transfer" hidden>
+      <h2>Continue in another chat</h2>
+      <p>Unzip the archive. Attach <b>conversation.md</b>, <b>manifest.json</b> and the files you need.</p>
+      <details><summary>Suggested prompt</summary><p id="prompt"></p></details>
+      <button id="copy">Copy prompt</button>
+    </section>
+    <footer>No export history. Close this tab to discard the working copy.</footer>
+  </main>
+</body>
+</html>

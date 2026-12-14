@@ -1,0 +1,22 @@
+# Liksu/llm-chat-exporter-extension @ af2aae89fecae464be07241053cda9c61c4257fa
+# Original Git blob IDs, before local changes to extension/format.
+11a5d929fd4f5c3584526393f993a0932773c90a  src/core/utils.js
+cfe91c750a2f6308011a6e7a9b91cb694df46ac1  src/core/markdown.js
+5ebc131e3aa1a42b1466ebccb22852d451ac410f  src/adapters/claude/tools.js
+bcc62eb00790a4a2cc1507b3cd82c2fc06973d12  src/adapters/claude/widgets.js
+0a793e41de28bc01515ec1c8ed98e7bc4c3f00a3  src/adapters/claude/sheets.js
+baf24f09e1b3adf74b64fd04783bdea7d9d08216  src/adapters/claude/boards.js
+9bae3b522d5c93c719124e6f3cc370d7ace8916c  src/adapters/claude/normalize.js
+34498026ae6eaed8917b6fda3a3931492747f1f2  src/adapters/chatgpt/genui/parse.js
+1e86334a1dca44e64646ba044192b64e51f58526  src/adapters/chatgpt/genui/expr.js
+cd3da5c481cfd4cdfe8fe5edf1d4b49054726981  src/adapters/chatgpt/genui/core.js
+e7111fe9cc98eea0e173d108324311df74d65433  src/adapters/chatgpt/genui/template.js
+2ed3940e5558177fa86044ea04db08ba1af3b71d  src/adapters/chatgpt/genui/svg.js
+dfc9ab88dc4888023f9e593ccbbe32d983119abe  src/adapters/chatgpt/genui/components/layout.js
+a3be06b339aacbabd7de601efdd40447828a21ec  src/adapters/chatgpt/genui/components/data.js
+9bddcf6eaaa38f44f4b19ffa3549516f21d02a50  src/adapters/chatgpt/genui/components/controls.js
+4be66c674d2d5264c5a8130bd1ccc2a59575405f  src/adapters/chatgpt/genui/components/widgets.js
+4debd5d9bf916fe468faba3a8a72ca96d5feb9d0  src/adapters/chatgpt/genui/render.js
+f2ad8e19296bba604a48c0c3bcfd23651da8c469  src/adapters/chatgpt/normalize.js
+7ce382944b741a87704d9b12e7b2203ec140577e  src/adapters/gemini/components.js
+86af674eafd409d242e18d59177a989e529c313b  src/adapters/gemini/normalize.js

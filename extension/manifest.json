@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "Chat Parcel",
+  "description": "Take one ChatGPT, Claude or Gemini conversation with you. Save a local ZIP with Markdown, JSON and available files.",
+  "version": "1.0.0",
+  "minimum_chrome_version": "124",
+  "permissions": ["activeTab", "scripting"],
+  "optional_host_permissions": [
+    "https://lh3.googleusercontent.com/*",
+    "https://lh3.google.com/*",
+    "https://contribution.usercontent.google.com/*",
+    "https://contribution-rt.usercontent.google.com/*"
+  ],
+  "action": { "default_title": "Export this conversation" },
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "background": { "service_worker": "action.js", "type": "module" },
+  "content_security_policy": {
+    "extension_pages": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://lh3.googleusercontent.com https://lh3.google.com https://contribution.usercontent.google.com https://contribution-rt.usercontent.google.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+  }
+}
