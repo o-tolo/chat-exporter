@@ -110,11 +110,12 @@ function claude(raw, warnings) {
   for (const entry of Array.isArray(raw.workspace) ? raw.workspace : []) {
     const path = typeof entry === 'string' ? entry : entry?.path;
     if (!/^\/mnt\/user-data\/(outputs|uploads)\/.*[^/]$/.test(path) || found.has(path) || entry.is_directory) continue;
-    const name = path.split('/').pop();
-    const matching = conversation.turns.flatMap(t => t.attachments).find(a => !a.path && a.fileName === name);
+    const name = entry.custom_metadata?.filename || path.split('/').pop();
+    const role = path.startsWith('/mnt/user-data/uploads/') ? 'human' : 'assistant';
+    const matching = conversation.turns.filter(t => t.role === role).flatMap(t => t.attachments)
+      .find(a => !a.path && a.fileName === name);
     if (matching) matching.path = path;
     else {
-      const role = path.startsWith('/mnt/user-data/uploads/') ? 'human' : 'assistant';
       const target = conversation.turns.findLast(t => t.role === role) || conversation.turns.at(-1);
       target?.attachments.push({ category: 'binary', path, fileName: name, workspace: true });
     }
@@ -131,7 +132,8 @@ function claude(raw, warnings) {
     while (node && !visited.has(node)) {
       visited.add(node);
       const parent = node.parent_message_uuid;
-      if (!parent || /^0{8}-0000-0000-0000-0{12}$/.test(parent)) return result;
+      if (!parent || parent === '00000000-0000-0000-0000-000000000000' ||
+          parent === '00000000-0000-4000-8000-000000000000') return result;
       node = byId.get(parent);
     }
     warnings.push('Claude did not return an intact message chain.');

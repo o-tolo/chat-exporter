@@ -870,7 +870,7 @@ import { format as ns } from '../../namespace.js';
     ];
   };
 
-  /** Classify Claude attachments → text-attachments. */
+  /** Keep extracted text as a fallback when the original cannot be downloaded. */
   const transformAttachments = (rawList) => {
     if (!Array.isArray(rawList)) return [];
     const out = [];
@@ -885,6 +885,7 @@ import { format as ns } from '../../namespace.js';
       out.push({
         category: 'text',
         fileName: cleanFileName(a.file_name),
+        fileUuid: pick(a, ['file_uuid', 'uuid', 'id']),
         mime: typeof a.file_type === 'string' ? a.file_type : 'text/plain',
         text,
         size: typeof a.file_size === 'number' ? a.file_size : undefined,

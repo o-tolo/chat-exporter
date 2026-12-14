@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Chat Parcel",
+  "name": "Chat Exporter",
   "description": "Take one ChatGPT, Claude or Gemini conversation with you. Save a local ZIP with Markdown, JSON and available files.",
   "version": "1.0.0",
   "minimum_chrome_version": "124",

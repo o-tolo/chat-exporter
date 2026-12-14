@@ -1,6 +1,6 @@
-# Security review of Chat Parcel 1.0.0
+# Security review of Chat Exporter 1.0.0
 
-Reviewed on December 12, 2026. This is a source review and offline test report by the implementer. No independent audit or live account test was performed. I found no deliberate credential forwarding, tracking or collection by an unrelated server in the local package. A source review cannot rule out every bug or prove a store binary is safe.
+Reviewed on December 12, 2026. This is a source review and offline test report by the implementer. The live checks described below took place separately. There has been no independent audit. I found no deliberate credential forwarding, tracking or collection by an unrelated server in the local package. A source review cannot rule out every bug or prove a store binary is safe.
 
 ## Existing projects checked
 
@@ -35,4 +35,6 @@ The extension reads sensitive text, file links, tool output and attachments in m
 
 The offline suite simulates the Chrome message channel and provider responses. It covers branches, pagination, missing files, duplicate names, signed URLs, media, permission denial, tab changes and restricted destinations. Python independently verifies ZIP integrity and payloads. A separate local DOM simulation exercised the export screen and download action with an HTML-like title. No account data was used.
 
-The sandbox blocked Chrome startup and access to a running browser. Real site response formats, sign-in requirements, Chrome permission prompts, service-worker behavior and actual browser downloads remain unverified. For a live smoke test, use a throwaway conversation per provider with distinctive first and last messages, a small known upload and one generated file. Check the ZIP against those originals and confirm that refusing Google file access still produces a transcript.
+On December 14, 2026, Chat Exporter prepared one signed-in conversation per provider in Chrome. All three reviews showed files and no warnings. Chrome released the temporary Google file permissions after the Gemini export. These checks stopped at the review screen. They did not verify the final browser downloads or compare every file with its original.
+
+To repeat the check, use a throwaway conversation per provider with distinctive first and last messages, a small known upload and one generated file. Check the ZIP against those originals and confirm that refusing Google file access still produces a transcript.

@@ -1,6 +1,7 @@
 {
-  "name": "chat-parcel",
+  "name": "chat-exporter",
   "version": "1.0.0",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

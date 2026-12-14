@@ -1,4 +1,4 @@
-Chat Parcel includes modified formatting and normalization code from
+Chat Exporter includes modified formatting and normalization code from
 LLM Chat Exporter by Petro Borshchahivskyi (Liksu) and contributors.
 https://github.com/Liksu/llm-chat-exporter-extension/tree/af2aae89fecae464be07241053cda9c61c4257fa
 The upstream README identifies the license as MIT.
@@ -7,8 +7,9 @@ It includes changes to file discovery, missing-file handling and links.
 No upstream authentication code, page hooks, developer tools, background
 services, build scripts or bundled ZIP library are included.
 
-MIT License for the upstream portions
+MIT License
 
+Copyright (c) 2026 Chat Exporter contributors
 Copyright (c) 2026 Petro Borshchahivskyi and contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

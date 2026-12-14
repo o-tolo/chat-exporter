@@ -93,9 +93,10 @@ export function installReader(source, channel) {
         organization = root;
         try {
           const files = await json(root + '/conversations/' + id + '/wiggle/list-files');
-          chat.workspace = Array.isArray(files) ? files : files?.files;
-        } catch {
-          chat.workspace = null;
+          chat.workspace = Array.isArray(files) ? files : files?.files_metadata ?? files?.files;
+        } catch (error) {
+          // Chats without a workspace return 404 from list-files.
+          chat.workspace = error.status === 404 ? [] : null;
         }
         return chat;
       }

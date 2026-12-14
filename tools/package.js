@@ -22,7 +22,7 @@ const archive = await zip(entries, new Date(2026, 0, 1));
 const bytes = Buffer.from(await archive.arrayBuffer());
 const dest = new URL('../dist/', import.meta.url);
 mkdirSync(dest, { recursive: true });
-const filename = 'chat-parcel-' + version + '.zip';
+const filename = 'chat-exporter-' + version + '.zip';
 writeFileSync(new URL(filename, dest), bytes);
 const checksums = [hash(bytes) + '  dist/' + filename, ...Array.from(entries, ([p, b]) => hash(b) + '  extension/' + p)];
 writeFileSync(new URL('SHA256SUMS', dest), checksums.join('\n') + '\n');

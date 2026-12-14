@@ -41,7 +41,7 @@ test('ChatGPT pages, overlapping IDs, generated and uploaded files, chunking and
   assert.equal(new TextDecoder().decode(entries.get('files/datos ñ.csv')), 'foo,bar');
   assert.doesNotMatch(JSON.stringify(f.responses), /PRIVATE_TOKEN|PRIVATE_EMAIL|PRIVATE_SIGNATURE/);
   const blob = await zip(entries);
-  const tmp = mkdtempSync(join(tmpdir(), 'parcel-test-'));
+  const tmp = mkdtempSync(join(tmpdir(), 'chat-exporter-test-'));
   const archive = join(tmp, 'test.zip');
   writeFileSync(archive, Buffer.from(await blob.arrayBuffer()));
   const verify = spawnSync('python3', ['-c', [
@@ -106,6 +106,73 @@ test('Claude org selection, branch, files_v2, duplicate filenames, workspace, ex
   assert.doesNotMatch(entries.get('conversation.md'), /Other branch/);
 });
 
+test('Claude downloads original attachment bytes by ID even without a workspace', async () => {
+  const f = fixture(claude, u => {
+    if (u.pathname === '/api/organizations') return [{ uuid: 'org' }];
+    if (u.pathname.includes('/chat_conversations/')) return {
+      current_leaf_message_uuid: 'reply', chat_messages: [
+        { uuid: 'u', parent_message_uuid: '00000000-0000-4000-8000-000000000000', sender: 'human',
+          text: 'Read this', attachments: [
+            { id: 'original', file_name: 'notes.txt', file_type: 'text/plain', file_size: 5, extracted_content: 'abc' }
+          ] },
+        { uuid: 'reply', parent_message_uuid: 'u', sender: 'assistant', text: 'Read it' }
+      ]
+    };
+    if (u.pathname.endsWith('/list-files')) return new Response(null, { status: 404 });
+    if (u.pathname === '/api/organizations/org/files/original/contents') return new Response('abc\r\n');
+    assert.fail(u.pathname);
+  });
+  const { entries, manifest, notes } = await f.run();
+  assert.deepEqual(notes, []);
+  assert.equal(manifest.turns, 2);
+  assert.deepEqual(manifest.files.map(f => f.path), ['files/notes.txt']);
+  assert.equal(new TextDecoder().decode(entries.get('files/notes.txt')), 'abc\r\n');
+  assert.match(entries.get('conversation.md'), /\(files\/notes.txt\)/);
+});
+
+test('Claude uses files_metadata to recover uploads and outputs when the original ID fails', async () => {
+  const f = fixture(claude, u => {
+    if (u.pathname === '/api/organizations') return [{ uuid: 'org' }];
+    if (u.pathname.includes('/chat_conversations/')) return { chat_messages: [
+      { uuid: 'u', sender: 'human', text: 'Read', attachments: [
+        { id: 'expired', file_name: 'my notes.txt', extracted_content: 'partial' }
+      ] },
+      { uuid: 'a', sender: 'assistant', text: 'Done' }
+    ] };
+    if (u.pathname.endsWith('/list-files')) return { files_metadata: [
+      { path: '/mnt/user-data/uploads/my_notes.txt', custom_metadata: { filename: 'my notes.txt' } },
+      { path: '/mnt/user-data/outputs/output.pdf' }
+    ] };
+    if (u.pathname.endsWith('/contents')) return new Response(null, { status: 404 });
+    if (u.pathname.endsWith('/download-file')) return new Response(u.searchParams.get('path'));
+    assert.fail(u.pathname);
+  });
+  const { entries, notes } = await f.run();
+  assert.deepEqual(notes, []);
+  assert.equal(new TextDecoder().decode(entries.get('files/my notes.txt')), '/mnt/user-data/uploads/my_notes.txt');
+  assert.ok(entries.has('files/output.pdf'));
+});
+
+test('Claude keeps fallback text and reports real workspace and message chain failures', async () => {
+  const f = fixture(claude, u => {
+    if (u.pathname === '/api/organizations') return [{ uuid: 'org' }];
+    if (u.pathname.includes('/chat_conversations/')) return { current_leaf_message_uuid: 'u', chat_messages: [
+      { uuid: 'u', parent_message_uuid: 'lost', sender: 'human', text: 'Read', attachments: [
+        { id: 'lost-file', file_name: 'notes.txt', extracted_content: 'still here' }
+      ] }
+    ] };
+    if (u.pathname.endsWith('/list-files')) return new Response(null, { status: 503 });
+    if (u.pathname.endsWith('/contents')) return new Response(null, { status: 404 });
+    assert.fail(u.pathname);
+  });
+  const { entries, manifest } = await f.run();
+  assert.ok(f.calls.some(c => c.u.pathname.endsWith('/files/lost-file/contents')));
+  assert.match(manifest.warnings.join(), /workspace file list/);
+  assert.match(manifest.warnings.join(), /intact message chain/);
+  assert.equal(entries.get('files/notes.txt.extracted.txt'), 'still here');
+  assert.equal(manifest.files[0].status, 'extracted text');
+});
+
 test('Gemini paginates newest first, respects the chosen answer and captures available documents', async t => {
   const artifact = ['doc', null, 'Plan', null, 'Canvas text', null, null, null, null, 'plan.md', 1];
   const attachment = [null, 16, 'a.pdf', null, null, null, null, [null, 'https://contribution.usercontent.google.com/file?id=fake']];
@@ -168,6 +235,23 @@ test('ChatGPT preserves image names and voice files with transcriptions', async 
   assert.ok(result.entries.has('images/chart.png'));
   assert.ok(result.entries.has('files/speech.wav'));
   assert.match(result.entries.get('conversation.md'), /Read my chart/);
+});
+
+test('Gemini ignores metadata but keeps named uploads and downloadable unnamed files', async t => {
+  const url = 'https://contribution.usercontent.google.com/file';
+  const files = [[null, 11, 'report.pdf', null, null, null, null, [null, url]],
+    [null, 16, null, url + '/second'], [null, 10, 'expired.docx']];
+  const metadata = Array.from({ length: 8 }, () => [null, null, [1, 2, 3]]);
+  const wrapper = [[null, null, null, [...metadata, [null, 3, null], ...files]], files];
+  const round = [['c_abcd', 'r_a'], null, [['Read', 1, null, null, wrapper]], []];
+  const frame = JSON.stringify([['wrb.fr', 'hNvQHb', JSON.stringify([[round], null])]]);
+  const f = fixture(gem, () => new Response(frame), { scripts: [{ textContent: '{"SNlM0e":"session-only"}' }] });
+  t.mock.method(globalThis, 'fetch', async url => Object.defineProperty(new Response('data'), 'url', { value: url }));
+  const { entries, notes, manifest } = await f.run(false, true);
+  assert.deepEqual(notes, ['expired.docx (missing)']);
+  assert.equal(manifest.files.length, 3);
+  assert.ok(entries.has('files/report.pdf'));
+  assert.ok(entries.has('files/unnamed-upload'));
 });
 
 test('Gemini surfaces inaccessible uploads and generated files even without Google access', async () => {

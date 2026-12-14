@@ -9,7 +9,7 @@ const source = await chrome.tabs.get(tabId).then(identify).catch(() => null);
 const existing = source?.service === 'Gemini' ? (await chrome.permissions.getAll()).origins : [];
 const visible = () => document.querySelector('input:checked')?.value === 'visible';
 const extras = [];
-let data, parcel;
+let data, archive;
 
 function disclosure() {
   const notes = {
@@ -33,15 +33,15 @@ if (source) {
 }
 
 function render() {
-  parcel = assemble(data, source, extras);
-  const { files, turns, title } = parcel.manifest;
+  archive = assemble(data, source, extras);
+  const { files, turns, title } = archive.manifest;
   const count = files.filter(f => f.path).length;
   el('heading').textContent = 'Review your export';
   el('title').textContent = title;
   el('stats').textContent = turns + (turns === 1 ? ' turn' : ' turns') + ' · ' + count +
     (count === 1 ? ' file' : ' files') + ' · Markdown + JSON';
-  el('notice').hidden = !parcel.notes.length;
-  el('issues').replaceChildren(...parcel.notes.map(note => {
+  el('notice').hidden = !archive.notes.length;
+  el('issues').replaceChildren(...archive.notes.map(note => {
     const row = document.createElement('li');
     row.textContent = note;
     return row;
@@ -81,7 +81,7 @@ el('prepare').onclick = async () => {
     render();
   } catch (error) {
     el('error').textContent = error.limited ? 'The service limited requests. Try again later.' :
-      'Could not read the conversation. Reopen Chat Parcel from the signed-in chat.' +
+      'Could not read the conversation. Reopen Chat Exporter from the signed-in chat.' +
       (textOnly ? ' Wait for messages to load first.' : ' Or choose visible text only.');
     el('error').hidden = el('setup').hidden = false;
   } finally {
@@ -118,9 +118,9 @@ el('save').onclick = async () => {
   el('save').disabled = el('supplement').disabled = true;
   el('save-label').textContent = 'Packing files…';
   try {
-    const blob = await zip(parcel.entries);
+    const blob = await zip(archive.entries);
     const link = document.createElement('a');
-    link.download = parcel.filename;
+    link.download = archive.filename;
     link.href = URL.createObjectURL(blob);
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 60000);

@@ -260,27 +260,14 @@ import { format as ns } from '../../namespace.js';
 
     const out = [];
     for (const a of atts) {
-      if (!Array.isArray(a) || a.length < 3) continue;
-      const typeCode = a[1];
-      const fileName = typeof a[2] === 'string' && a[2] ? a[2] : 'unnamed-upload';
-
-      if (typeCode === 1) {
-        const url = typeof a[7]?.[1] === 'string' ? a[7][1] : typeof a[3] === 'string' ? a[3] : '';
-        const mime = typeof a[11] === 'string' ? a[11] : 'image/png';
-        out.push({ kind: 'image', fileName, url, mime });
-        continue;
-      }
-
-      if (typeCode === 3 || typeCode === 16) {
-        const urls = Array.isArray(a[7]) ? a[7] : [];
-        const downloadUrl = typeof urls[1] === 'string' ? urls[1] : a[3] || '';
-        const mime = typeof a[11] === 'string' ? a[11] : 'application/octet-stream';
-        out.push({ kind: 'file', fileName, url: downloadUrl, mime });
-        continue;
-      }
-      // Unknown type code — log and skip.
-      log.debug('gemini: unknown attachment type code', typeCode, fileName);
-      out.push({ kind: 'file', fileName, url: a[7]?.[1] || a[3] || '', mime: a[11] || 'application/octet-stream' });
+      if (!Array.isArray(a) || !Number.isInteger(a[1])) continue;
+      const name = typeof a[2] === 'string' ? a[2] : '';
+      const url = httpUrl(a[7]?.[1]) || httpUrl(a[3]);
+      // The wrapper also carries metadata. Keep named files even if their URL expired.
+      if (!name && !url) continue;
+      const image = a[1] === 1;
+      const mime = typeof a[11] === 'string' ? a[11] : image ? 'image/png' : 'application/octet-stream';
+      out.push({ kind: image ? 'image' : 'file', fileName: name || 'unnamed-upload', url, mime });
     }
     return out;
   };

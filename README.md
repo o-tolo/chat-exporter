@@ -1,48 +1,70 @@
-# Chat Parcel
+# Chat Exporter
 
-Export one signed-in ChatGPT, Claude or Gemini conversation into a local ZIP. Built for Chromium browsers version 124 or later. No build, package installation, subscription or API key is needed.
+**English** · [Español](README.es.md)
+
+Save a ChatGPT, Claude or Gemini conversation as a local ZIP with the transcript and available files. To continue in another service, start a new chat and attach the parts you want to share.
+
+Chat Exporter is designed for Chrome 124 or later and compatible Chromium browsers. It uses your signed-in session and requires no build step, API key or separate subscription.
 
 ## Install
 
-1. Open `chrome://extensions` in Chrome or the equivalent extensions page in your browser.
-2. Enable **Developer mode**, click **Load unpacked** and select the [extension](extension/) folder containing `manifest.json`. If using the [release ZIP](dist/chat-parcel-1.0.0.zip), extract it first and select its extracted folder.
-3. Pin Chat Parcel. Keep its folder in place. To remove it, use **Remove** on the extensions page.
+1. Download [chat-exporter-1.0.0.zip](dist/chat-exporter-1.0.0.zip) and extract it to a folder you can keep. If you already have the repository, use the [`extension/`](extension/) folder directly.
+2. Open `chrome://extensions` in Chrome and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder that directly contains `manifest.json`. [Chrome's installation guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) shows this step.
+4. Pin Chat Exporter from the extensions menu for quick access.
 
-This is a local copy with no automatic updates. Review [the security assessment](SECURITY.md) before granting access to sensitive chats.
+Keep the folder in place. Updates are manual. To uninstall, click **Remove** on the extensions page. Read the [security review and test scope](SECURITY.md) before exporting sensitive chats.
 
-## Export and continue
+## Export a conversation
 
-1. Open a saved conversation on `chatgpt.com`, `claude.ai` or `gemini.google.com`. Wait for the reply to finish. Click the Chat Parcel icon.
-2. Choose **Conversation and files** for the selected branch and the files the service exposes. This uses the current signed-in session. For Gemini, Chrome can request access to four Google file hosts. Declining still allows the transcript. **Visible text only** skips all network requests, files and earlier content that the page unloaded.
-3. Click **Prepare export**. Keep the two tabs open and leave the source conversation unchanged. Check the first and last turns, file list and any warnings. Use **Add local files** to include missing originals or other context you choose. This preserves the original warnings.
-4. Click **Download ZIP**. Close the export tab when finished.
-5. Extract the archive and review it locally. Upload `conversation.md`, `manifest.json` and relevant attachments to the destination chat. Use **Copy prompt** or the text in `START HERE.txt`. If the service cannot read Markdown, paste the text. Large chats can exceed another model's context limit.
+1. Sign in at `chatgpt.com`, `claude.ai` or `gemini.google.com`. Open a saved conversation, wait for the reply to finish and click the Chat Exporter icon.
+2. Choose what to include in the new tab.
+   - **Conversation and files** requests the history and available files using your signed-in session. For Gemini, Chrome may ask for access to four Google file hosts. If you decline, you can still export the transcript.
+   - **Visible text only** reads messages currently loaded on the page. It makes no network requests and skips attachments. Load earlier messages first if you need them.
+3. Click **Prepare export**. Keep both tabs open and leave the chat unchanged. Review the turn count, **File list** and any warnings. Use **Add local files** to include missing originals or other context. The original warnings stay in the report.
+4. Click **Download ZIP** and confirm the download finished. Use **Copy prompt** before closing the export tab or find the same prompt in `START HERE.txt` later.
 
-The archive also contains `conversation.json` with structured turns and relative file paths. Images, attachments, reconstructed artifacts and local additions go under `images/`, `files/`, `artifacts/` and `supplemental/` when available. `manifest.json` lists sizes, file status and warnings. Review the content as plain text first. The ZIP is unencrypted and may contain private messages, tool outputs, code or active HTML.
+## Continue in another chat
+
+**The ZIP is unencrypted.** It may contain private messages, tool output, code and active HTML. Review the files as plain text before sharing them.
+
+1. Extract the ZIP. Check the first and last messages in `conversation.md`. Review `manifest.json` for file names, sizes, statuses and warnings.
+2. In a new chat, attach `conversation.md`, `manifest.json` and the files you want to share. If the service cannot read Markdown, paste the text. Long conversations may exceed the new model's context limit.
+3. Paste the suggested prompt and tell the new assistant what to do next.
+
+The ZIP also contains `conversation.json` with structured messages and relative file paths. Depending on the conversation, you may find images in `images/`, attachments in `files/`, reconstructed artifacts in `artifacts/` and files you added in `supplemental/`.
 
 ## Coverage and limits
 
 | Service | Included when available | Possible gaps |
 | --- | --- | --- |
-| ChatGPT | Regular and custom GPT chats, paginated history or a selected message tree, uploads, generated images, interpreter files, canvas and reports | Expired sandbox files, external download hosts, unsaved side panels, unsupported media |
-| Claude | Chat messages, pasted text, file originals, preview fallback, artifacts and conversation workspace uploads and outputs | Old uploads with only extracted text, separate projects, unpublished workspace data and some hosted artifacts |
-| Gemini | Regular and multi-account conversations, paginated history, images, downloadable documents, Canvas and reports | Re-encoded images, inaccessible Google files, unrecognized attachment types, embedded apps |
+| ChatGPT | Regular and custom GPT chats, uploads, generated images, Code Interpreter files, canvas documents and reports | Expired files, files on external hosts, unsaved side panels and unsupported media |
+| Claude | Messages, pasted text, original uploads, previews, artifacts and workspace files | Older uploads with only extracted text, separate projects and some hosted artifacts |
+| Gemini | Chats across signed-in accounts, images, downloadable documents, Canvas and reports | Re-encoded images, inaccessible Google files, unrecognized attachment types and embedded apps |
 
-The readers use undocumented website interfaces. A site change can prevent export or omit content without a warning. A file marked saved means bytes were returned. It does not certify the original version. Repeated edits or regenerated replies generally use the selected or latest version. Claude's conversation workspace may include files beyond the visible branch. Shared links, unsaved chats, account memory, private model state and other conversations are outside scope.
+Chat Exporter exports one saved chat at a time. It generally follows the selected branch or latest edit. Claude's workspace may include files from other branches of the same chat. Shared links, unsaved chats, account memory and private model state are outside the export.
 
-If history fails, reload the signed-in chat and start from its toolbar icon again. The extension stops when pagination fails. You can explicitly choose visible text instead. ZIP32 limits the total archive to under 4 GiB and 65,535 entries. Browser memory may run out sooner.
+The extension uses undocumented website interfaces. A site change can break an export or leave out content without warning. A `saved` status means the service returned file data. It does not guarantee an exact copy of the original. Check files marked `preview`, `extracted text`, `size differs` or `missing`.
 
-## Verify
+If the history fails to load, reload the chat and reopen Chat Exporter from the toolbar. You can also try **Visible text only**. The ZIP must be smaller than 4 GiB and contain at most 65,534 entries, including the transcript and metadata. Browser memory may run out sooner.
 
-Use Node.js 22.23 and Python 3 for the local test suite. No npm dependencies are required.
+## Verify the package and run tests
+
+From the repository root, verify the existing package **before rebuilding it**. These commands require `sha256sum` and `unzip`.
+
+```sh
+sha256sum --check dist/SHA256SUMS
+unzip -t dist/chat-exporter-1.0.0.zip
+```
+
+The checksums detect changes relative to a trusted copy of `dist/SHA256SUMS`. They do not authenticate the publisher.
+
+The offline tests passed with Node.js 22.19.0, npm and Python 3. No npm dependencies are required.
 
 ```sh
 npm test
-npm run package
-sha256sum --check dist/SHA256SUMS
-unzip -t dist/chat-parcel-1.0.0.zip
 ```
 
-The [package script](tools/package.js) copies the files in `extension/` into a reproducible ZIP. The checksums detect subsequent changes when compared against a trusted copy. They do not authenticate the publisher.
+To rebuild from `extension/`, run `npm run package`. The [packaging script](tools/package.js) replaces both the release ZIP and `dist/SHA256SUMS`.
 
-[Code review and test scope](SECURITY.md) · [Upstream attribution](extension/NOTICE.txt) · [Original Git blob IDs](review/upstream-blobs.txt)
+[MIT license](LICENSE) · [Upstream attribution](extension/NOTICE.txt) · [Original Git blob IDs](review/upstream-blobs.txt)
